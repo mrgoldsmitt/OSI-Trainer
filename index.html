@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interaktiver OSI-Modell Trainer für Schüler, Auszubildende und Studierende. Lernen, Visualisieren, Stationenlernen und Quiz.">
+    <meta name="theme-color" content="#0086cb">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>OSI-Trainer</title>
+    <link rel="stylesheet" href="style.css?v=2.0.0">
+</head>
+
+<body>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <button type="button" class="header-toggle-btn" onclick="toggleSidebar()" aria-label="Menü umschalten" aria-controls="sidebar">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+        <div class="header-title-wrap">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <div>
+                <h1 class="header-title">OSI-Trainer</h1>
+                <span class="header-subtitle" id="header-subtitle">Lernen</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation und Einstellungen">
+        <div class="sidebar-header-mobile">
+            <h2>Menü</h2>
+            <button type="button" class="close-sidebar-btn" onclick="closeSidebar()" aria-label="Menü schließen">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="logo-area">
+            <svg class="ui-icon logo-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <div>
+                <h1>OSI-Trainer</h1>
+                <p>Interaktiv lernen</p>
+            </div>
+        </div>
+
+        <div class="control-group" id="slider-container">
+            <label for="level-slider">Wissensniveau</label>
+            <input type="range" id="level-slider" min="1" max="4" value="1" step="1">
+            <div id="level-indicator" class="level-indicator">Anfänger (8. Klasse)</div>
+        </div>
+
+        <div class="control-group">
+            <label for="theme-select">Erscheinungsbild</label>
+            <div class="theme-control-box">
+                <button type="button" id="sidebar-theme-btn" class="theme-cycle-btn" onclick="toggleTheme()" title="Design wechseln" aria-label="Design wechseln">
+                    <span id="sidebar-theme-icon" style="display: flex; align-items: center;"></span>
+                </button>
+                <select id="theme-select" class="theme-select" onchange="selectTheme(this.value)" aria-label="Design auswählen">
+                    <option value="dark">Dunkel (FLB)</option>
+                    <option value="light">Hell (FLB)</option>
+                    <option value="gray">Graustufen</option>
+                    <option value="dark-gray">Dunkelgrau</option>
+                    <option value="webuntis">WebUntis-Stil</option>
+                    <option value="mrgoldsmitt-light">MrGoldsmitt Hell</option>
+                    <option value="mrgoldsmitt-dark">MrGoldsmitt Dunkel</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Modus</label>
+            <nav class="nav-container" aria-label="Lernmodi">
+                <button type="button" class="nav-btn active" onclick="setMode('learn')">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                    <span>Lernen</span>
+                </button>
+                <button type="button" class="nav-btn" onclick="setMode('viz')">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+                        <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+                        <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+                        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                        <path d="M12 12V8"></path>
+                    </svg>
+                    <span>Visualisierung</span>
+                </button>
+                <button type="button" class="nav-btn" onclick="setMode('stations')">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                    <span>Stationenlernen</span>
+                </button>
+                <button type="button" class="nav-btn" onclick="setMode('quiz')">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Quiz</span>
+                </button>
+            </nav>
+        </div>
+
+        <footer class="sidebar-footer">
+            <div class="sidebar-footer-top">
+                <span>&copy; 2026 mrgoldsmitt</span>
+                <button type="button" class="version-badge" onclick="openChangelog()" title="Changelog anzeigen">v2.0.0</button>
+            </div>
+            <div>
+                <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener noreferrer" class="impressum-link">CC BY-NC 4.0 Lizenz</a>
+            </div>
+            <div class="sidebar-footer-links">
+                <button type="button" class="impressum-link" onclick="setMode('impressum')">Impressum</button>
+                <span aria-hidden="true">|</span>
+                <button type="button" class="impressum-link" onclick="openChangelog()">Changelog</button>
+            </div>
+        </footer>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Learning Section -->
+        <section id="learn-section" class="section active">
+            <h2 class="section-heading">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span>Lernmodus</span>
+            </h2>
+
+            <div id="scenario-container" class="scenario-box"></div>
+
+            <div class="learn-toolbar">
+                <button type="button" class="btn-secondary" onclick="toggleAllLayers(true)">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    Alle aufklappen
+                </button>
+                <button type="button" class="btn-secondary" onclick="toggleAllLayers(false)">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="4 14 10 14 10 20"></polyline>
+                        <polyline points="20 10 14 10 14 4"></polyline>
+                        <line x1="14" y1="10" x2="21" y2="3"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    Alle zuklappen
+                </button>
+                <button type="button" class="btn-secondary" onclick="toggleMnemonic()" id="mnemonic-toggle-btn" aria-expanded="false" aria-controls="mnemonic-box">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+                        <path d="M9 18h6"></path>
+                        <path d="M10 22h4"></path>
+                    </svg>
+                    Merksätze anzeigen
+                </button>
+            </div>
+
+            <div id="mnemonic-box" class="mnemonic-box hidden">
+                <strong>Merksätze für die 7 OSI-Schichten:</strong>
+                <div class="mnemonic-grid">
+                    <div class="mnemonic-item">
+                        <div><strong>Deutsch (Schicht 7 → 1):</strong></div>
+                        <p><em>„Alle Deutschen Schüler Trinken Verschiedene Sorten Bier.“</em></p>
+                        <small style="color: var(--text-muted);">Anwendung · Darstellung · Sitzung · Transport · Vermittlung · Sicherung · Bitübertragung</small>
+                    </div>
+                    <div class="mnemonic-item">
+                        <div><strong>Englisch (Schicht 1 → 7):</strong></div>
+                        <p><em>„Please Do Not Throw Sausage Pizza Away.“</em></p>
+                        <small style="color: var(--text-muted);">Physical · Data Link · Network · Transport · Session · Presentation · Application</small>
+                    </div>
+                </div>
+            </div>
+
+            <div id="layers-container"></div>
+        </section>
+
+        <!-- Visualization Section -->
+        <section id="viz-section" class="section">
+            <h2 class="section-heading">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+                    <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+                    <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+                    <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                    <path d="M12 12V8"></path>
+                </svg>
+                <span>Datenfluss-Visualisierung</span>
+            </h2>
+
+            <div id="visualization-module" class="scenario-box" style="border-left-color: var(--secondary);">
+                <div class="viz-header">
+                    <h3>
+                        <svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        <span>Interaktiver Datenfluss &amp; Kapselung</span>
+                    </h3>
+
+                    <div class="viz-controls">
+                        <select id="viz-scenario-select" class="viz-select" onchange="viz.setScenario(this.value)" aria-label="Szenario auswählen">
+                            <option value="web">Szenario A: Webseite (HTTPS/TCP)</option>
+                            <option value="stream">Szenario B: Streaming (RTP/UDP)</option>
+                            <option value="mail">Szenario C: E-Mail (SMTP/TLS/TCP)</option>
+                            <option value="dns">Szenario D: DNS-Abfrage (DNS/UDP)</option>
+                        </select>
+
+                        <select id="viz-speed-select" class="viz-select" onchange="viz.setSpeed(this.value)" aria-label="Geschwindigkeit">
+                            <option value="3000">Langsam</option>
+                            <option value="1800" selected>Normal</option>
+                            <option value="900">Schnell</option>
+                        </select>
+
+                        <button type="button" class="viz-btn" onclick="viz.stepBack()" title="Schritt zurück" aria-label="Schritt zurück">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                                <line x1="5" y1="19" x2="5" y2="5"></line>
+                            </svg>
+                        </button>
+
+                        <button type="button" id="viz-play-btn" class="viz-btn primary" onclick="viz.togglePlay()">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span>Start</span>
+                        </button>
+
+                        <button type="button" class="viz-btn" onclick="viz.stepForward()" title="Schritt vor" aria-label="Schritt vor">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                                <line x1="19" y1="5" x2="19" y2="19"></line>
+                            </svg>
+                        </button>
+
+                        <button type="button" class="viz-btn" onclick="viz.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                                <path d="M3 3v5h5"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Encapsulation Bar -->
+                <div class="viz-encap-bar" id="viz-encap-bar">
+                    <div class="viz-encap-label" id="viz-encap-phase">Kapselung (Header-Aufbau)</div>
+                    <div class="viz-encap-blocks" id="viz-encap-blocks">
+                        <span class="encap-chip payload">L7 Nutzdaten</span>
+                    </div>
+                </div>
+
+                <div class="viz-stage">
+                    <div class="viz-column" id="viz-client-col">
+                        <div class="viz-col-title">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <span>Client</span>
+                        </div>
+                        <div class="stack-container" id="client-stack"></div>
+                    </div>
+
+                    <div class="viz-middle">
+                        <div class="viz-connection-line"></div>
+                    </div>
+
+                    <div class="viz-column" id="viz-server-col">
+                        <div class="viz-col-title">
+                            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                            </svg>
+                            <span>Server</span>
+                        </div>
+                        <div class="stack-container" id="server-stack"></div>
+                    </div>
+
+                    <div class="data-packet" id="viz-packet" aria-hidden="true">
+                        <svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                    </div>
+
+                    <div id="viz-info-box" class="viz-info-popup hidden">
+                        <div class="viz-info-header">
+                            <span id="viz-layer-title">Schicht X</span>
+                            <button type="button" class="close-btn" onclick="viz.closeInfo()" aria-label="Info schließen">
+                                <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="viz-info-content">
+                            <div class="viz-info-row"><strong>Aufgabe:</strong> <span id="viz-task">...</span></div>
+                            <div class="viz-info-row"><strong>Protokoll:</strong> <span id="viz-proto" class="interactive-item protocol">...</span></div>
+                            <div class="viz-info-row"><strong>PDU:</strong> <span id="viz-pdu">...</span></div>
+                            <div class="viz-info-row"><strong>Gerät:</strong> <span id="viz-device">...</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viz-status-bar">
+                    Status: <span id="viz-status-text">Bereit</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Station Learning Section -->
+        <section id="stations-section" class="section">
+            <div id="stations-container"></div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="section">
+            <div class="quiz-header">
+                <h2 class="section-heading" style="margin-bottom: 0;">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Quiz-Bereich</span>
+                </h2>
+                <div class="quiz-header-badges">
+                    <div class="best-badge" id="quiz-best-badge">
+                        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="7"></circle>
+                            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                        </svg>
+                        <span>Bestwert: <strong id="best-score-display">–</strong></span>
+                    </div>
+                    <div class="score-badge">
+                        <span>Punkte: <span id="score-display">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-progress-track" aria-hidden="true">
+                <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+            </div>
+
+            <div id="quiz-container"></div>
+
+            <div id="quiz-end-screen" class="hidden quiz-end-screen">
+                <h2 class="quiz-end-title">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                    <span>Quiz beendet!</span>
+                </h2>
+                <p style="font-size: 1.15rem; margin-bottom: 1.25rem;">
+                    Dein Endergebnis: <span id="final-score" style="color: var(--primary); font-weight: 700;"></span>
+                </p>
+                <div id="quiz-summary-container"></div>
+                <button type="button" class="btn-primary" style="max-width: 280px;" onclick="restartQuiz()">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Neustarten</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Impressum Section -->
+        <section id="impressum-section" class="section">
+            <h2 class="section-heading">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span>Impressum</span>
+            </h2>
+            <div class="card">
+                <h3>Angaben gem&auml;&szlig; &sect; 5 TMG</h3>
+                <p style="margin-top: 0.4rem;">
+                    Sebastian Schmidt<br>
+                    Friedrich-List-Berufskolleg Bonn<br>
+                    Plittersdorfer Stra&szlig;e 48<br>
+                    53173 Bonn
+                </p>
+                <h3 style="margin-top: 1.25rem;">Kontakt</h3>
+                <p style="margin-top: 0.4rem;">
+                    E-Mail: <a href="mailto:sebastian.schmidt@flb-bonn.de" style="color: var(--primary);">sebastian.schmidt@flb-bonn.de</a>
+                </p>
+                <h3 style="margin-top: 1.25rem;">Lizenz</h3>
+                <p style="margin-top: 0.4rem;">
+                    Ver&ouml;ffentlicht unter <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener noreferrer" style="color: var(--primary);">CC BY-NC 4.0</a> (Namensnennung &ndash; Nicht-kommerziell).
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Native Changelog Dialog -->
+    <dialog id="changelog-dialog" class="app-dialog" closedby="any" aria-labelledby="changelog-title">
+        <div class="dialog-header">
+            <h1 id="changelog-title">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M12 7v5l4 2"></path>
+                </svg>
+                <span>Changelog &amp; Versionen</span>
+            </h1>
+            <form method="dialog">
+                <button type="submit" class="close-btn" aria-label="Changelog schließen">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </form>
+        </div>
+        <div class="dialog-body">
+            <article class="changelog-entry">
+                <h2>Version 2.0.0 <span class="changelog-tag">Aktuell · 29.12.2026</span></h2>
+                <ul>
+                    <li><strong>Durchgängiges SVG-Icon-System:</strong> Alle Emojis und Text-Glyphen in Navigation, Lernmodus, Visualisierung, Stationenlernen, Quiz und Favicon durch einheitliche Vektor-Icons (<code>icons.js</code>) ersetzt.</li>
+                    <li><strong>Alle 7 Lerntoolbox-Themes:</strong> Dunkel (FLB), Hell (FLB), Graustufen, Dunkelgrau, WebUntis-Stil, MrGoldsmitt Hell und MrGoldsmitt Dunkel inkl. Kontrasthärtung und persistenter Auswahl.</li>
+                    <li><strong>Lernmodus erweitert:</strong> PDU-Badges je Schicht, Aktionsleiste (Alle auf-/zuklappen, Merksätze), Touch-kompatibles Glossar, Kopierbutton für KI-Prompts sowie ergänzte Protokolle &amp; Geräte (DNS, DHCP, Firewall, QUIC/HTTP/3, TLS 1.3, ICMP, ARP).</li>
+                    <li><strong>Datenfluss-Visualisierung ausgebaut:</strong> Zwei neue Szenarien (E-Mail via SMTP/TLS/TCP und DNS-Abfrage via UDP), Live-Kapselungsleiste (Header-Auf- und Abbau), Schritt-für-Schritt-Navigation und Geschwindigkeitswahl.</li>
+                    <li><strong>Stationenlernen modernisiert:</strong> Neue Station 6 (<em>Kapselung &amp; Praxis-Check</em>), fachliche Korrektur in Station 5, Tap-/Klick-Zuordnung zusätzlich zu Drag &amp; Drop, Inline-Hinweise statt <code>alert()</code> und automatisches Speichern des Fortschritts.</li>
+                    <li><strong>Quiz &amp; Seitenleiste:</strong> Fortschrittsbalken, Bestwert-Speicherung pro Niveau, sofortige Erklärungen nach jeder Antwort, bereinigte Erklärtexte sowie Versions-Badge und Changelog-Dialog in der Seitenleiste.</li>
+                </ul>
+            </article>
+            <article class="changelog-entry">
+                <h2>Version 1.0.0 <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 500;">12.01.2026</span></h2>
+                <ul>
+                    <li><strong>Erstveröffentlichung:</strong> Interaktiver OSI-Trainer mit 4 Wissensniveaus, Lernkarten mit klickbaren Hardware-/Protokoll-Details, Datenfluss-Animation (Web &amp; Streaming), 5 Stationen und Quiz-Modus.</li>
+                </ul>
+            </article>
+        </div>
+        <div class="dialog-footer">
+            <form method="dialog">
+                <button type="submit" class="btn-secondary">Schließen</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="icons.js?v=2.0.0"></script>
+    <script src="questions.js?v=2.0.0"></script>
+    <script src="visualization.js?v=2.0.0"></script>
+    <script src="stations.js?v=2.0.0"></script>
+    <script src="script.js?v=2.0.0"></script>
+</body>
+
+</html>

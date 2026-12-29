@@ -1,0 +1,6 @@
+.vscode/
+.wrangler/
+.ai-handoff.md
+.DS_Store
+Thumbs.db
+node_modules/

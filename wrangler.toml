@@ -1,0 +1,9 @@
+name = "osi-trainer"
+compatibility_date = "2026-12-29"
+
+routes = [
+  { pattern = "osi-trainer.mrgoldsmitt.work", custom_domain = true }
+]
+
+[assets]
+directory = "./"

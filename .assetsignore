@@ -1,0 +1,9 @@
+.git
+.gitignore
+.vscode
+.ai-handoff.md
+.wrangler
+wrangler.toml
+.assetsignore
+LICENSE
+README.md
